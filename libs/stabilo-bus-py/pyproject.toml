@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stabilo-bus"
+version = "0.1.0"
+description = "Stabilo Platform bus client — hot path (ZeroMQ) + cold path (MQTT)"
+requires-python = ">=3.9"
+dependencies = [
+    "pyzmq>=25.1",
+    "paho-mqtt>=2.0",
+    "msgpack>=1.0",
+    "jsonschema>=4.21",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-timeout>=2.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 10
+asyncio_mode = "auto"
+
+[tool.setuptools.packages.find]
+where = ["src"]

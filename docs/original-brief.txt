@@ -1,0 +1,29 @@
+This directory contains different parts of our system - medical device for traing patients who need rehabilitation.
+
+Idea:
+- patient is standing on moving platform and playing game through VR headset.
+- platform is moving in sync with game to make patient control his body with special group of muscles we're trying to focus on
+- doctor chooses a game and training program though mobile app
+- platform is capable to estimate persons body mass center
+- body mass center is displayed on the montior and dubbed on doctors mobile phone.
+- body mass should be in center, so we need to display how body mass center diverges from center.
+- another application is running on the computer and getting 2 cameras input and processing processing patient's body position in space to control and navigate correct movements - its cruicial for focusing on chosen muscle groups.
+- we can use either trackless approach with AI model or copmuter vision approach with markers on human body.
+- additionally we output body orientation or some information about it on doctors phone.
+
+- for communication we can use tailscale to connect main app and doctors device.
+- there will be another micro-contorller that controlls the paltform - reads and writes data to it.
+
+LibraAppCsharp - should contain sketches for platform manipulation
+Stabile-pose - several versions of body pose tracking (both markers and markerless) - but very messy code because we didn't know how to do.
+5420223031222670654.jpg  - approximate scheme
+
+I see whole system as so:
+Apps on main computer:
+- Display/monitor
+- human body detector + analysis
+- VR game
+- Main app which contolls whole data flow and setup of the application system - communicate with display, mobile phone, microcontroller, human pose detection/analysis app, VR game.
+
+For GUI I think we should use flutter - both mobile and desktop.
+For human body analisys app - its a mess right now but I think we can drop c++ support and focus on python at first using numpy and opencv where its possible.
