@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://ack",
+  "title": "ack/<cmd_id>",
+  "description": "Reply from main-desktop to a doctor control command.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["cmd_id", "ok"],
+  "properties": {
+    "cmd_id": { "type": "string", "format": "uuid" },
+    "ok": { "type": "boolean" },
+    "error_code": { "type": "string" },
+    "message": { "type": "string" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://control-session",
+  "title": "control/session",
+  "description": "Doctor commands the session FSM.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["cmd_id", "action"],
+  "properties": {
+    "cmd_id": { "type": "string", "format": "uuid" },
+    "action": {
+      "type": "string",
+      "enum": ["start", "pause", "resume", "stop", "ack-end", "reset"]
+    }
+  }
+}

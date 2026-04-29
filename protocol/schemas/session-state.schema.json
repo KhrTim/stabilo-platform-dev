@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://session-state",
+  "title": "session/state",
+  "description": "Current FSM state. Retained on broker.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["state", "session_id"],
+  "properties": {
+    "state": {
+      "type": "string",
+      "enum": ["idle", "setup", "calibrate", "ready", "run", "paused", "end", "fault", "estop"]
+    },
+    "prev": { "type": "string" },
+    "session_id": { "type": "string", "format": "uuid" },
+    "program_id": { "type": "string" },
+    "reason": { "type": "string" }
+  }
+}

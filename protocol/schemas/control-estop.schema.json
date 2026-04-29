@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://control-estop",
+  "title": "control/estop",
+  "description": "Doctor soft e-stop.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["cmd_id"],
+  "properties": {
+    "cmd_id": { "type": "string", "format": "uuid" },
+    "reason": { "type": "string" }
+  }
+}

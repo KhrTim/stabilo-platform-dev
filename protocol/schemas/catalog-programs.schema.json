@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://catalog-programs",
+  "title": "catalog/programs",
+  "description": "List of available rehab programs the doctor can choose from. Retained.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["programs"],
+  "properties": {
+    "programs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "duration_s"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "muscle_groups": { "type": "array", "items": { "type": "string" } },
+          "duration_s": { "type": "integer", "minimum": 1 },
+          "vr_scene": { "type": "string" },
+          "platform_motion": {
+            "type": "string",
+            "enum": ["passive", "reactive", "predictive"]
+          }
+        }
+      }
+    }
+  }
+}

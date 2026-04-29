@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://telemetry-pose",
+  "title": "telemetry/pose",
+  "description": "Downsampled 3D skeleton (10 Hz) for doctor mobile.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["backend", "kps", "lag_ms", "frame_id"],
+  "properties": {
+    "backend": { "type": "string", "enum": ["yolo", "mediapipe", "aruco"] },
+    "calib_hash": { "type": "string", "pattern": "^[0-9a-f]{8}$" },
+    "frame_id": { "type": "integer", "minimum": 0 },
+    "kps": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 5,
+        "maxItems": 5,
+        "prefixItems": [
+          { "type": "integer" },
+          { "type": "number" },
+          { "type": "number" },
+          { "type": "number" },
+          { "type": "number", "minimum": 0, "maximum": 1 }
+        ]
+      }
+    },
+    "lag_ms": { "type": "number" }
+  }
+}

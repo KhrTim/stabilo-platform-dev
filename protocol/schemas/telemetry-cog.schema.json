@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://telemetry-cog",
+  "title": "telemetry/cog",
+  "description": "Downsampled CoG (10 Hz) for doctor mobile. Bridge republishes from hot-path cog.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["x", "y", "weight_kg", "lag_ms"],
+  "properties": {
+    "x": { "type": "number" },
+    "y": { "type": "number" },
+    "z": { "type": ["number", "null"] },
+    "weight_kg": { "type": "number", "minimum": 0, "maximum": 250 },
+    "lag_ms": { "type": "number", "description": "Hot-publish to bridge-publish latency" }
+  }
+}

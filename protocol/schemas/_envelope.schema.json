@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://envelope",
+  "title": "Envelope",
+  "description": "Common fields on every cold-path message. Per-topic schemas extend this via $ref.",
+  "type": "object",
+  "required": ["v", "ts", "src"],
+  "properties": {
+    "v": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "ts": { "type": "integer", "description": "Microseconds since Unix epoch" },
+    "src": {
+      "type": "string",
+      "enum": [
+        "main-desktop",
+        "doctor-mobile",
+        "display-monitor",
+        "vr-game",
+        "pose-tracker",
+        "mcu-bridge",
+        "mock-cog",
+        "mock-pose"
+      ]
+    }
+  }
+}

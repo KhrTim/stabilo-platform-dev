@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://telemetry-health",
+  "title": "telemetry/health",
+  "description": "Aggregated service health snapshot from main-desktop. Retained.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["services"],
+  "properties": {
+    "services": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9-]*$": {
+          "type": "object",
+          "required": ["status", "last_seen_ts"],
+          "properties": {
+            "status": { "type": "string", "enum": ["ok", "warn", "fault", "estop", "offline"] },
+            "fps": { "type": "number" },
+            "last_seen_ts": { "type": "integer" },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["code", "first_ts", "count"],
+                "properties": {
+                  "code": { "type": "string" },
+                  "msg": { "type": "string" },
+                  "first_ts": { "type": "integer" },
+                  "count": { "type": "integer" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

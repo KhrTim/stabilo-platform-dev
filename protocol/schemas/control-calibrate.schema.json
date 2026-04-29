@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://control-calibrate",
+  "title": "control/calibrate",
+  "description": "Doctor requests recalibration.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["cmd_id"],
+  "properties": {
+    "cmd_id": { "type": "string", "format": "uuid" },
+    "stage": {
+      "type": "string",
+      "enum": ["intrinsic", "extrinsic", "temporal", "all"],
+      "default": "all"
+    }
+  }
+}

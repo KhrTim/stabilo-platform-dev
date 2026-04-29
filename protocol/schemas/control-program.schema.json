@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://control-program",
+  "title": "control/program",
+  "description": "Doctor selects program. Triggers idle→setup.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["cmd_id", "program_id"],
+  "properties": {
+    "cmd_id": { "type": "string", "format": "uuid" },
+    "program_id": { "type": "string" },
+    "patient_id": { "type": "string" }
+  }
+}

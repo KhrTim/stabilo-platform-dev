@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stabilo://status",
+  "title": "status/<service-id>",
+  "description": "Per-service status flag. Retained. Last-will sets online=false.",
+  "allOf": [{ "$ref": "_envelope.schema.json" }],
+  "type": "object",
+  "required": ["online"],
+  "properties": {
+    "online": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["ok", "warn", "fault", "estop"] }
+  }
+}
