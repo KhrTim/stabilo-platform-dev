@@ -1,0 +1,96 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Calibration data
+calibration_data/
+
+# Recordings and frames
+recording_*/
+frames/
+3d_views/
+*.jpg
+*.png
+*.mp4
+*.avi
+
+# Debug
+debug/
+
+# Trace files
+trace*.json
+*.trace
+
+# Temporary files
+*.pkl.tmp
+*.json.tmp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PDFs (documentation downloads)
+*.pdf
+
+# Worktrees
+.worktrees/
+
+# YOLO models (large files)
+*.pt
+*.weights
+*.onnx
+*.tflite
+*.task
+
+# Output snapshots
+pose_snapshot_*.jpg
+
+# CMake build artifacts
+CMakeUserPresets.json
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# C++ build
+app/build/
+
+# NuGet packages (Windows C++ build - installed by install.ps1)
+app/packages/
+
+# Test datasets (large)
+test/datasets/
+
+# Models directory
+models/
+
+# Duplicate directories
+st_pos/
+
+# Backup files
+*.bak
+*.old
+*.backup
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/

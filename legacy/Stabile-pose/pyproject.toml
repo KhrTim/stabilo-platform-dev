@@ -1,0 +1,60 @@
+[project]
+name = "pose3d"
+version = "0.3.1"
+description = "Multi-camera calibration and 3D pose reconstruction toolkit"
+readme = "README.md"
+requires-python = ">=3.10,<3.12"
+dependencies = [
+    "opencv-contrib-python>=4.8.0",
+    "numpy>=1.24.0,<2.0",
+    "matplotlib>=3.7.0",
+    "pillow>=10.0.0",
+    "scipy>=1.11.0",
+    "ultralytics>=8.0.0",
+    "mediapipe>=0.10.0",
+]
+
+[project.optional-dependencies]
+zmq = [
+    "pyzmq>=24.0",
+]
+dev = [
+    "ipython",
+    "pytest",
+]
+
+[project.scripts]
+# Calibration tools
+detect-cameras = "tools.detect_cameras:main"
+generate-charuco = "tools.generate_charuco:main"
+calibrate-intrinsic = "tools.calibrate_intrinsic:main"
+calibrate-extrinsic = "tools.calibrate_extrinsic:main"
+calibrate-temporal = "tools.calibrate_temporal:main"
+visualize-calibration = "tools.visualize_calibration:main"
+convert-to-json = "tools.convert_to_json:main"
+convert-mpi-calibration = "tools.convert_mpi_calibration:main"
+zmq-visualizer = "tools.zmq_visualizer:main"
+
+# Live pose estimation
+live-yolo-pose-3d = "bin.live_yolo_pose_3d:main"
+live-yolo-pose-3d-stub = "bin.live_yolo_pose_3d_stub:main"
+live-yolo-3d = "bin.live_yolo_3d:main"
+aruco-pose-3d = "bin.live_aruco_pose_3d:main"
+live-mediapipe-pose = "bin.live_mediapipe_pose:main"
+live-mediapipe-pose-3d = "bin.live_mediapipe_pose_3d:main"
+
+# Analysis and utilities
+analyze-recording = "bin.analyze_recording:main"
+view-3d-data = "bin.view_3d_data:main"
+export-yolo-onnx = "bin.export_yolo_onnx:main"
+test-cameras-sync = "bin.test_cameras_sync:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pose3d", "tools", "tools.calibration", "bin"]
+
+[tool.setuptools.package-dir]
+"pose3d" = "src/pose3d"
