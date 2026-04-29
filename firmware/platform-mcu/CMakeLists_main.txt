@@ -1,0 +1,14 @@
+# main/CMakeLists.txt — ESP-IDF component
+idf_component_register(
+    SRCS
+        "src/main.c"
+        "src/cobs.c"
+        "src/cog.c"
+        "src/protocol.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        driver
+        esp_timer
+        freertos
+)

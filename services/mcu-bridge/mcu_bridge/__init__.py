@@ -1,0 +1,1 @@
+"""Stabilo MCU bridge service."""
