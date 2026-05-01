@@ -14,7 +14,7 @@ import zmq
 import msgpack
 from stabilo_bus.messages import CogMsg
 
-RATE_HZ = 100
+RATE_HZ = 60
 
 
 def main() -> None:
@@ -35,14 +35,14 @@ def main() -> None:
     try:
         while True:
             t = time.time() - t0
-            # Slow Lissajous: x at 0.03 Hz, y at 0.05 Hz, amp 0.05 m
-            x = 0.05 * math.sin(2 * math.pi * 0.03 * t)
-            y = 0.05 * math.sin(2 * math.pi * 0.05 * t + 0.7)
+            # Very slow Lissajous: x at 0.0012 Hz (~14 min), y at 0.0016 Hz (~10 min)
+            x = 0.05 * math.sin(2 * math.pi * 0.0012 * t)
+            y = 0.05 * math.sin(2 * math.pi * 0.0016 * t + 0.7)
             sensors = [
-                175.0 + 20 * math.sin(t * 0.1),
-                173.0 + 18 * math.cos(t * 0.1),
-                171.0 + 22 * math.sin(t * 0.1 + 1.0),
-                169.0 + 19 * math.cos(t * 0.1 + 1.0),
+                175.0 + 20 * math.sin(t * 0.02),
+                173.0 + 18 * math.cos(t * 0.02),
+                171.0 + 22 * math.sin(t * 0.02 + 1.0),
+                169.0 + 19 * math.cos(t * 0.02 + 1.0),
             ]
             msg = CogMsg.build(
                 src="mock-cog",

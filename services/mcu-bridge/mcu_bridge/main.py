@@ -11,7 +11,7 @@ from .clock import ClockSkewEstimator
 from .cog_math import CogResult
 from .protocol import build_hello, build_ping, build_cmd, build_estop, build_tare
 from .publisher import McuPublisher
-from .serial_reader import SerialReader
+from .serial_reader import SerialReader, MockSerialReader
 
 log = logging.getLogger("mcu-bridge")
 
@@ -98,7 +98,10 @@ def run(
     def on_error(exc: Exception) -> None:
         log.error("Serial error: %s", exc)
 
-    reader = SerialReader(port, on_message=on_message, on_error=on_error)
+    if port == "mock":
+        reader = MockSerialReader(on_message=on_message, on_error=on_error)
+    else:
+        reader = SerialReader(port, on_message=on_message, on_error=on_error)
 
     def _stop(sig, _frame):
         nonlocal running
@@ -139,7 +142,7 @@ def run(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Stabilo MCU bridge")
-    parser.add_argument("--port", required=True, help="Serial port (e.g. /dev/ttyACM0)")
+    parser.add_argument("--port", required=True, help="Serial port (e.g. /dev/ttyACM0) or 'mock'")
     parser.add_argument("--zmq", default="tcp://127.0.0.1:5550")
     parser.add_argument("--half-width", type=float, default=200.0,
                         help="Platform half-width mm (unused if MCU computes CoG)")

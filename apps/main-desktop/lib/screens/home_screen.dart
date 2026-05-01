@@ -4,9 +4,17 @@ import '../state/session_fsm.dart';
 import '../widgets/session_status_bar.dart';
 import '../widgets/program_selector.dart';
 import '../widgets/bus_log.dart';
+import 'setup_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _navIndex = 0; // 0 = Session, 1 = Setup
 
   @override
   Widget build(BuildContext context) {
@@ -17,31 +25,69 @@ class HomeScreen extends StatelessWidget {
           Expanded(
             child: Row(
               children: [
-                // Left panel: program + session controls
-                SizedBox(
-                  width: 300,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text('Session', style: Theme.of(context).textTheme.titleLarge),
-                        const SizedBox(height: 12),
-                        const ProgramSelector(),
-                        const SizedBox(height: 24),
-                        const _SessionControls(),
-                      ],
+                // Navigation rail
+                NavigationRail(
+                  selectedIndex: _navIndex,
+                  onDestinationSelected: (i) => setState(() => _navIndex = i),
+                  labelType: NavigationRailLabelType.all,
+                  minWidth: 64,
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.monitor_heart_outlined),
+                      selectedIcon: Icon(Icons.monitor_heart),
+                      label: Text('Session', style: TextStyle(fontSize: 10)),
                     ),
-                  ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.settings_outlined),
+                      selectedIcon: Icon(Icons.settings),
+                      label: Text('Setup', style: TextStyle(fontSize: 10)),
+                    ),
+                  ],
                 ),
                 const VerticalDivider(width: 1),
-                // Right panel: bus message log
-                const Expanded(child: BusLog()),
+                // Page content
+                Expanded(
+                  child: _navIndex == 0
+                      ? const _SessionView()
+                      : const SetupScreen(),
+                ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SessionView extends StatelessWidget {
+  const _SessionView();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        // Left panel: program + session controls
+        SizedBox(
+          width: 300,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Session', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                const ProgramSelector(),
+                const SizedBox(height: 24),
+                const _SessionControls(),
+              ],
+            ),
+          ),
+        ),
+        const VerticalDivider(width: 1),
+        // Right panel: bus message log
+        const Expanded(child: BusLog()),
+      ],
     );
   }
 }

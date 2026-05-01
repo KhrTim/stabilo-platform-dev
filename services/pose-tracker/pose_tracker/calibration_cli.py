@@ -256,6 +256,40 @@ def calibrate_stereo(cam0_json: str, cam1_json: str, output: str,
 
 # ── Board generator ──────────────────────────────────────────────────────────
 
+def verify_calibration(calib_json: str) -> None:
+    """Print a human-readable summary of a calibration file."""
+    import json, math
+    with open(calib_json) as fh:
+        data = json.load(fh)
+
+    from .calibration import load_calibration, calibration_hash
+    calib = load_calibration(calib_json)
+    stored_hash  = data.get("hash", "missing")
+    computed_hash = calibration_hash(calib)
+    hash_ok = stored_hash == computed_hash
+
+    K0 = calib.cam0_K
+    K1 = calib.cam1_K
+    T  = calib.T.ravel()
+    baseline_mm = float(np.linalg.norm(T))
+
+    # Focal length in pixels → rough FoV
+    fov0_deg = math.degrees(2 * math.atan(calib.image_width / (2 * K0[0, 0])))
+    fov1_deg = math.degrees(2 * math.atan(calib.image_width / (2 * K1[0, 0])))
+
+    print(f"\nCalibration: {calib_json}")
+    print(f"  Hash     : {'OK' if hash_ok else 'MISMATCH — file may be corrupted'}")
+    print(f"  Image    : {calib.image_width}×{calib.image_height} px")
+    print(f"  Cam0 fx  : {K0[0,0]:.1f} px   FoV {fov0_deg:.1f}°   cx={K0[0,2]:.1f}  cy={K0[1,2]:.1f}")
+    print(f"  Cam1 fx  : {K1[0,0]:.1f} px   FoV {fov1_deg:.1f}°   cx={K1[0,2]:.1f}  cy={K1[1,2]:.1f}")
+    print(f"  Baseline : {baseline_mm:.1f} mm   T={np.round(T,1)}")
+    rpe0 = data.get("reprojection_error")
+    if rpe0:
+        status = "OK" if rpe0 < _REPROJECTION_WARN else f"WARN > {_REPROJECTION_WARN} px"
+        print(f"  Stereo RMS: {rpe0:.4f} px  [{status}]")
+    print()
+
+
 def generate_board(output: str, dpi: int = 150) -> None:
     board, _ = _make_board()
     px_per_mm = dpi / 25.4
@@ -294,6 +328,9 @@ def main() -> None:
     p_ste.add_argument("--height", type=int, default=480)
     p_ste.add_argument("--auto-delay", type=float, default=0)
 
+    p_ver = sub.add_parser("verify", help="Print summary of a calibration file")
+    p_ver.add_argument("--calib", required=True, help="Path to calibration.json")
+
     p_brd = sub.add_parser("generate-board", help="Generate ChArUco board image")
     p_brd.add_argument("--output", default="charuco_board.png")
     p_brd.add_argument("--dpi", type=int, default=150)
@@ -306,6 +343,8 @@ def main() -> None:
     elif args.cmd == "stereo":
         calibrate_stereo(args.cam0, args.cam1, args.output,
                          tuple(args.cameras), args.width, args.height, args.auto_delay)
+    elif args.cmd == "verify":
+        verify_calibration(args.calib)
     elif args.cmd == "generate-board":
         generate_board(args.output, args.dpi)
 

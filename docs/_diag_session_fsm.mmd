@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> idle
+
+    idle --> setup : session_cmd start
+    setup --> calibrate : cameras_ready
+    calibrate --> ready : calib_ok
+    ready --> run : session_cmd run
+    run --> paused : session_cmd pause
+    paused --> run : session_cmd resume
+    run --> end : session_cmd stop
+    paused --> end : session_cmd stop
+    end --> idle : session_cmd reset
+
+    run --> fault : mcu_error
+    fault --> idle : session_cmd reset
+
+    run --> estop : estop_triggered
+    paused --> estop : estop_triggered
+    fault --> estop : estop_triggered
+    estop --> idle : manual_reset

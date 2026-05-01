@@ -54,6 +54,36 @@ class RealCameraSource(CaptureSource):
         return self._ids
 
 
+class _MockCap:
+    """Fake VideoCapture that returns a black frame at ~30 fps."""
+    def __init__(self, width: int, height: int):
+        self._frame = np.zeros((height, width, 3), dtype=np.uint8)
+
+    def grab(self) -> bool:
+        return True
+
+    def retrieve(self):
+        return True, self._frame.copy()
+
+    def isOpened(self) -> bool:
+        return True
+
+    def release(self) -> None:
+        pass
+
+
+class MockCameraSource(CaptureSource):
+    """Two synthetic black-frame cameras — for pipeline testing without hardware."""
+    def __init__(self):
+        self._ids = [0, 1]
+
+    def open(self, camera_ids: List[int], width: int, height: int) -> List[cv2.VideoCapture]:
+        return [_MockCap(width, height) for _ in camera_ids]  # type: ignore[return-value]
+
+    def get_camera_ids(self) -> List[int]:
+        return self._ids
+
+
 def grab_sync(caps: List[cv2.VideoCapture]) -> Optional[List[np.ndarray]]:
     """
     Grab-then-retrieve pattern for synchronized multi-camera capture.

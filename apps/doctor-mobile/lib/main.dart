@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'state/doctor_state.dart';
+import 'services/bus_service.dart';
 import 'screens/home_screen.dart';
 
 void main() {
+  final state = DoctorState();
+  final bus   = BusService(state);
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => DoctorState(),
-      child: const DoctorApp(),
+    ChangeNotifierProvider.value(
+      value: state,
+      child: DoctorApp(bus: bus),
     ),
   );
 }
 
 class DoctorApp extends StatelessWidget {
-  const DoctorApp({super.key});
+  final BusService bus;
+  const DoctorApp({super.key, required this.bus});
 
   @override
   Widget build(BuildContext context) {

@@ -10,7 +10,7 @@ from typing import Optional
 
 from .backends.base import PoseBackend
 from .calibration import CalibrationData, load_calibration
-from .capture import RealCameraSource, grab_sync
+from .capture import RealCameraSource, MockCameraSource, grab_sync
 from .orientation import compute_orientation
 from .publisher import PosePublisher
 from .triangulate import triangulate_keypoints
@@ -28,7 +28,14 @@ def _build_backend(name: str, model: Optional[str]) -> PoseBackend:
     if name == "aruco":
         from .backends.aruco_backend import ArucoBackend
         return ArucoBackend()
-    raise ValueError(f"Unknown backend: {name!r}. Choose yolo/mediapipe/aruco")
+    if name == "mock":
+        from .backends.mock_backend import MockBackend
+        return MockBackend()
+    raise ValueError(f"Unknown backend: {name!r}. Choose yolo/mediapipe/aruco/mock")
+
+
+_TARGET_FPS = 60
+_FRAME_INTERVAL = 1.0 / _TARGET_FPS
 
 
 def run(
@@ -51,7 +58,11 @@ def run(
     intrinsic0 = {"camera_matrix": calib.cam0_K, "dist_coeffs": calib.cam0_D}
     intrinsic1 = {"camera_matrix": calib.cam1_K, "dist_coeffs": calib.cam1_D}
 
-    source = RealCameraSource(camera_ids)
+    if camera_ids == [-1, -1]:
+        source = MockCameraSource()
+        log.info("Using mock cameras (no hardware)")
+    else:
+        source = RealCameraSource(camera_ids)
     caps = source.open(camera_ids, width, height)
     log.info("Cameras %s opened at %dx%d", camera_ids, width, height)
 
@@ -73,9 +84,10 @@ def run(
     signal.signal(signal.SIGINT, _stop)
     signal.signal(signal.SIGTERM, _stop)
 
-    log.info("Pose tracker running (backend=%s)", backend_name)
+    log.info("Pose tracker running (backend=%s, target=%d fps)", backend_name, _TARGET_FPS)
     try:
         while running:
+            _t0 = time.time()
             frames = grab_sync(caps)
             if frames is None:
                 log.warning("Frame grab failed, retrying")
@@ -103,6 +115,10 @@ def run(
                 publisher.publish_orientation(ori, frame_id)
 
             frame_id += 1
+            elapsed = time.time() - _t0
+            remaining = _FRAME_INTERVAL - elapsed
+            if remaining > 0:
+                time.sleep(remaining)
     finally:
         publisher.close()
         for cap in caps:
@@ -113,10 +129,11 @@ def run(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Stabilo pose tracker service")
     parser.add_argument("--calib", required=True, help="Path to calibration.json")
-    parser.add_argument("--cameras", nargs=2, type=int, default=[0, 1],
-                        metavar=("CAM0", "CAM1"))
+    parser.add_argument("--cameras", nargs="+", default=["0", "1"],
+                        metavar="CAM",
+                        help="Camera indices, or 'mock' for synthetic frames")
     parser.add_argument("--backend", default="yolo",
-                        choices=["yolo", "mediapipe", "aruco"])
+                        choices=["yolo", "mediapipe", "aruco", "mock"])
     parser.add_argument("--model", default=None, help="Model path (YOLO only)")
     parser.add_argument("--zmq", default="tcp://127.0.0.1:5550",
                         help="ZMQ XSUB endpoint to publish to")
@@ -124,9 +141,14 @@ def main() -> None:
     parser.add_argument("--height", type=int, default=480)
     args = parser.parse_args()
 
+    if args.cameras == ["mock"] or args.cameras == ["mock", "mock"]:
+        camera_ids = [-1, -1]
+    else:
+        camera_ids = [int(c) for c in args.cameras]
+
     run(
         calib_path=args.calib,
-        camera_ids=args.cameras,
+        camera_ids=camera_ids,
         backend_name=args.backend,
         model_path=args.model,
         zmq_endpoint=args.zmq,

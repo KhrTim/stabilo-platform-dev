@@ -1,0 +1,9 @@
+{
+  "name": "com.stabilo.bus",
+  "version": "0.1.0",
+  "displayName": "Stabilo Bus Client",
+  "description": "ZMQ hot-path subscriber and publisher for the Stabilo platform bus.",
+  "unity": "2022.3",
+  "unityRelease": "0f1",
+  "dependencies": {}
+}

@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph HW["Hardware"]
+        CAM0["Camera 0\n(USB)"]
+        CAM1["Camera 1\n(USB)"]
+        MCU["ESP32-S3\nLoad cells + Motors\n(USB CDC)"]
+    end
+
+    subgraph SVC["Backend services  ·  host machine"]
+        PT["pose-tracker\nPython service\nbackend: yolo / aruco / mock"]
+        MCU_B["mcu-bridge\nPython service\nCOBS+MessagePack decode"]
+        PROXY["ZMQ proxy\nXPUB/XSUB\nport 5550/5551  cmd 5560/5561"]
+        WS["zmq_ws_bridge\nWebSocket server\nport 8765"]
+    end
+
+    subgraph APPS["Desktop apps  ·  same host"]
+        DM["display-monitor\nFlutter macOS\nCoG dot + skeleton"]
+        MD["main-desktop\nFlutter macOS\nSession orchestrator"]
+    end
+
+    subgraph REMOTE["Remote  ·  Tailscale"]
+        MOB["doctor-mobile\nFlutter iOS/macOS\nCoG dial + controls"]
+    end
+
+    subgraph UNITY["Unity VR  ·  same host"]
+        VR["vr-game\nUnity + NetMQ\nOpenXR"]
+    end
+
+    CAM0 & CAM1 -->|"V4L2 / AVCapture"| PT
+    MCU -->|"USB CDC 115200"| MCU_B
+
+    PT -->|"PUB :5550\npose · orientation\nMsgPack"| PROXY
+    MCU_B -->|"PUB :5550\ncog · state\nMsgPack"| PROXY
+
+    PROXY -->|"SUB :5551"| WS
+    PROXY -->|"SUB :5551"| VR
+
+    WS -->|"WebSocket JSON\nport 8765"| DM
+    WS -->|"WebSocket JSON\nport 8765"| MD
+    WS -->|"WebSocket JSON\nTailscale"| MOB
+
+    MOB -->|"WS cmd\nsession_cmd"| WS
+    WS -->|"PUB :5560\ncmd forward"| PROXY
+    MD -->|"PUB :5560\nsession"| PROXY
+    VR -->|"PUB :5560\ngame"| PROXY
+
+    style HW fill:#1a1a2e,color:#eee,stroke:#444
+    style SVC fill:#16213e,color:#eee,stroke:#444
+    style APPS fill:#0f3460,color:#eee,stroke:#444
+    style REMOTE fill:#533483,color:#eee,stroke:#444
+    style UNITY fill:#1a472a,color:#eee,stroke:#444

@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'state/session_fsm.dart';
+import 'state/calibration_state.dart';
+import 'state/services_state.dart';
 import 'screens/home_screen.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => SessionFsm(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => SessionFsm()),
+        ChangeNotifierProvider(create: (_) => CalibrationState()),
+        ChangeNotifierProvider(create: (_) => ServicesState()),
+      ],
       child: const StabiloApp(),
     ),
   );

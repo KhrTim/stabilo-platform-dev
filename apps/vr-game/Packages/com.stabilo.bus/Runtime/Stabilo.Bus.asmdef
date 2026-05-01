@@ -1,0 +1,19 @@
+{
+  "name": "Stabilo.Bus",
+  "rootNamespace": "Stabilo.Bus",
+  "references": [
+    "NetMQ"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "NetMQ.dll",
+    "AsyncIO.dll"
+  ],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

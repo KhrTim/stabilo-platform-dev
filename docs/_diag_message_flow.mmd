@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant MCU as ESP32-S3
+    participant MB as mcu-bridge
+    participant PT as pose-tracker
+    participant ZMQ as ZMQ proxy
+    participant WS as ws-bridge
+    participant FL as Flutter apps
+    participant VR as Unity VR
+
+    MCU->>MB: cog frame (COBS/MsgPack, 60 Hz)
+    MB->>ZMQ: PUB "cog" MsgPack :5550
+    PT->>ZMQ: PUB "pose" MsgPack :5550
+    PT->>ZMQ: PUB "orientation" MsgPack :5550
+
+    ZMQ->>WS: SUB :5551 (all topics)
+    ZMQ->>VR: SUB :5551 (cog, pose, orientation)
+
+    WS->>FL: WebSocket JSON {"topic":"cog", "data":{...}}
+    WS->>FL: WebSocket JSON {"topic":"pose", "data":{...}}
+
+    FL->>WS: WebSocket JSON {"topic":"session_cmd","data":{"action":"start"}}
+    WS->>ZMQ: PUB :5560
+
+    Note over MB,ZMQ: MCU watchdog: cmd re-sent every 200ms during run
+    Note over MCU,MB: Hardware e-stop on GPIO 0 cuts motors in ISR

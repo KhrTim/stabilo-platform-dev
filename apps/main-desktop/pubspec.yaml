@@ -33,6 +33,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   mqtt_client: ^10.5.0         # cold path — MQTT over Tailscale
   provider: ^6.1.2             # state management
+  file_picker: ^8.0.0          # save/open dialogs for calibration output paths
+  path: ^1.9.0                 # path.join across platforms
 
 dev_dependencies:
   flutter_test:

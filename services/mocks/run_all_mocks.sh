@@ -9,6 +9,11 @@ VENV="$SCRIPT_DIR/.venv"
 if [ ! -d "$VENV" ]; then
     echo "Creating venv..."
     python3 -m venv "$VENV"
+fi
+
+if ! "$VENV/bin/python" -c "import zmq" 2>/dev/null; then
+    echo "Installing dependencies..."
+    "$VENV/bin/pip" install -q --upgrade pip
     "$VENV/bin/pip" install -q -r "$SCRIPT_DIR/requirements.txt"
 fi
 
