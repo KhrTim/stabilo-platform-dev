@@ -1,17 +1,34 @@
-# doctor_mobile
+# doctor-mobile
 
-A new Flutter project.
+Flutter macOS/iOS app — clinician remote control panel.
 
-## Getting Started
+## Role
 
-This project is a starting point for a Flutter application.
+Connects over Tailscale to the host machine's WebSocket bridge and provides:
 
-A few resources to get you started if this is your first Flutter project:
+- **CoG dial** — animated arc showing patient balance deviation.
+- **Session controls** — Start / Pause / Stop / E-STOP buttons.
+- **Connection status bar** — shows connected / reconnecting state.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get   # first time only
+flutter run -d macos          # macOS desktop
+flutter run -d <device-id>    # iOS device over Tailscale
+```
+
+Requires the WebSocket bridge (`zmq_ws_bridge.py`) running on the host. On a real iOS device, the host's Tailscale IP replaces `localhost`.
+
+## Test
+
+```bash
+flutter test
+```
+
+## iOS deployment
+
+1. Open `ios/Runner.xcworkspace` in Xcode.
+2. Set team + bundle ID.
+3. Update `ws://localhost:8765` to the host's Tailscale IP in the app settings.
+4. Build and install.

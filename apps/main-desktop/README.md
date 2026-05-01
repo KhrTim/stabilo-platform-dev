@@ -1,17 +1,41 @@
-# main_desktop
+# main-desktop
 
-A new Flutter project.
+Flutter macOS app — session orchestrator and setup GUI for the Stabilo Platform.
 
-## Getting Started
+## Role
 
-This project is a starting point for a Flutter application.
+- **Session tab** — controls session FSM (start / pause / stop / e-stop), live message log, program selector.
+- **Setup tab → Backend Services** — start/stop all 6 backend processes (ZMQ proxy, mocks, mcu-bridge, pose-tracker, WS bridge) with status dots and per-service log.
+- **Setup tab → Camera Calibration** — GUI wizard wrapping `pose-calibrate` CLI: generate ChArUco board, intrinsic calibration per camera, stereo calibration, verify. Shows live stdout and parsed RMS.
 
-A few resources to get you started if this is your first Flutter project:
+## Run
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get   # first time only
+flutter run -d macos
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Test
+
+```bash
+flutter test
+```
+
+## State management
+
+`SessionFsm`, `CalibrationState`, `ServicesState` — all `ChangeNotifier`, provided at root via `MultiProvider`.
+
+## Key files
+
+| File | Purpose |
+|---|---|
+| `lib/screens/home_screen.dart` | NavigationRail + Session/Setup tab switching |
+| `lib/screens/setup_screen.dart` | Setup layout (ServicesPanel + CalibrationPanel) |
+| `lib/state/services_state.dart` | 6-service lifecycle, startAll order, ready-line detection |
+| `lib/state/calibration_state.dart` | Per-step status, RMS parsing, stale-run cancellation |
+| `lib/services/process_runner.dart` | Process.start wrapper, merged stdout+stderr stream |
+| `lib/services/repo_paths.dart` | Auto-detect venv binaries by walking up from CWD |
+
+## macOS entitlements
+
+Sandbox is **dropped** (internal app, not App Store). `com.apple.security.network.client` is kept for outbound WebSocket.

@@ -1,49 +1,99 @@
 # Stabilo Platform
 
-Medical VR rehab system. Patient stands on motorized platform wearing VR headset; doctor controls session from mobile app over Tailscale; two cameras feed pose tracker; platform motion synced to game by MCU.
+Medical VR rehabilitation system. Patient stands on a motorised balance platform wearing a VR headset. Two USB cameras track body posture. A clinician controls the session remotely from a mobile app over Tailscale. Platform motion is synchronised to the VR game by an ESP32-S3 MCU.
 
-See `PLAN.md` for full action plan and architecture. See `docs/original-brief.txt` for the original concept brief and `docs/assets/system-scheme.jpg` for the hand-drawn scheme.
+## Quick start
 
-## Layout
+### 1 — Install dependencies (once)
 
-```
-apps/
-├── main-desktop/     Flutter desktop orchestrator (session FSM + hot↔cold bridge)
-├── doctor-mobile/    Flutter mobile (program select, start/stop, live CoG + pose)
-├── display-monitor/  Flutter desktop CoG + pose display
-└── vr-game/          Unity project (OpenXR)
-services/
-├── pose-tracker/     Python: 2 cams → 3D skeleton (YOLO / MediaPipe / ArUco backends)
-├── mcu-bridge/       Python: MCU serial ↔ ZeroMQ
-└── mocks/            Mock publishers for early UI development
-firmware/
-└── platform-mcu/     STM32/ESP32 firmware (load cells + motors + hardware e-stop)
-protocol/             API contracts (read this first)
-├── README.md         Transport tier overview
-├── hot-path.md       ZeroMQ on loopback (low latency)
-├── cold-path.md      MQTT over Tailscale (telemetry to doctor)
-├── session-fsm.md    Session state machine
-├── error-model.md    Error codes + reconnect rules
-├── mcu-serial.md     MCU USB CDC framing
-└── schemas/          JSON Schema (cold) + MessagePack schemas (hot)
-libs/
-├── stabilo-bus-py/   Python bus client (used by services + mocks)
-├── stabilo-bus-dart/ Dart bus client (used by Flutter apps)
-└── stabilo-bus-csharp/ C# bus client (used by Unity)
-infra/                Mosquitto + Tailscale config
-legacy/               Archived prototypes — DO NOT EDIT
-├── LibraAppCsharp/   Wii Balance Board WinForms prototype (CoG math reference)
-└── Stabile-pose/     Pose tracking experiments (Python core to be ported)
-docs/                 Briefs, schemes, design docs
+```bash
+# Python services
+cd services/mcu-bridge   && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && cd ../..
+cd services/pose-tracker && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && cd ../..
+cd libs/stabilo-bus-py   && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && \
+                            .venv/bin/pip install websockets && cd ../..
+cd services/mocks        && python3 -m venv .venv && .venv/bin/pip install pyzmq msgpack \
+                         && .venv/bin/pip install -e ../../libs/stabilo-bus-py && cd ../..
+
+# Flutter apps
+cd apps/display-monitor && flutter pub get && cd ../..
+cd apps/doctor-mobile   && flutter pub get && cd ../..
+cd apps/main-desktop    && flutter pub get && cd ../..
 ```
 
-## Transport tiers (key concept)
+### 2 — Run (mock mode, no hardware)
 
-- **Hot path** — ZeroMQ over loopback. Pose ↔ VR ↔ MCU. Latency-critical. ≤ 30 ms p95.
-- **Cold path** — MQTT over Tailscale. Main app ↔ Doctor mobile. Latency-tolerant.
+```bash
+cd apps/main-desktop && flutter run -d macos
+```
 
-Main app bridges hot → cold (downsamples + reprojects) so doctor mobile gets telemetry without coupling to game-loop timing.
+In the app: **Setup → Backend Services → Start All**. All 6 services start. Then launch the display and doctor apps in separate terminals:
 
-## Status
+```bash
+cd apps/display-monitor && flutter run -d macos
+cd apps/doctor-mobile   && flutter run -d macos
+```
 
-Phase 0 — repo skeleton + protocol contracts. See `PLAN.md` phases.
+### 3 — Test
+
+```bash
+# Python unit tests
+cd services/pose-tracker && .venv/bin/pytest -q   # 31 tests
+cd services/mcu-bridge   && .venv/bin/pytest -q   # 48 tests
+
+# Flutter unit tests
+cd apps/main-desktop && flutter test              # 37 tests
+
+# Integration smoke test (requires services running)
+libs/stabilo-bus-py/.venv/bin/python services/smoke_test.py
+```
+
+## Architecture
+
+```
+[2× USB cameras] ──► pose-tracker ─┐
+                                    ├──► ZMQ proxy :5550/5551 ──► zmq_ws_bridge :8765 ──► Flutter apps
+[ESP32-S3 MCU] ── USB ──► mcu-bridge ─┘                                              └──► Unity VR
+```
+
+All processing runs on one host machine. Doctor's phone connects over Tailscale. No cloud.
+
+| Component | Tech | Role |
+|---|---|---|
+| `apps/main-desktop` | Flutter macOS | Session orchestrator + Setup GUI |
+| `apps/display-monitor` | Flutter macOS | Live CoG dot + COCO-17 skeleton |
+| `apps/doctor-mobile` | Flutter macOS/iOS | CoG dial + session controls |
+| `apps/vr-game` | Unity + NetMQ | VR rehabilitation game |
+| `services/pose-tracker` | Python, OpenCV | Stereo 3D pose estimation (60 fps) |
+| `services/mcu-bridge` | Python, pyserial | ESP32-S3 serial ↔ ZMQ bridge |
+| `services/zmq_ws_bridge.py` | Python, asyncio | ZMQ → WebSocket for Flutter |
+| `firmware/platform-mcu` | ESP32-S3 / ESP-IDF | Load cells + motor driver |
+| `libs/stabilo-bus-*` | Py / Dart / C# | Shared bus client libraries |
+
+## Key docs
+
+| Doc | What |
+|---|---|
+| `docs/runbook.md` | Launch guide, troubleshooting |
+| `docs/camera-calibration.md` | Camera setup workflow |
+| `docs/stabilo-platform-technical.pdf` | Full technical reference with architecture diagrams |
+| `protocol/` | Message contracts (ZMQ topics, MCU serial protocol) |
+
+## Repository layout
+
+```
+apps/           Flutter + Unity apps
+services/       Python backend services + mocks
+firmware/       ESP32-S3 firmware (ESP-IDF)
+libs/           Shared bus libraries (Python, Dart, C#)
+protocol/       Message schemas and contracts
+docs/           Runbook, calibration guide, technical reference
+infra/          Mosquitto + Tailscale config
+legacy/         Archived prototypes — do not edit
+```
+
+## Real hardware
+
+- **Cameras:** follow `docs/camera-calibration.md` (or use the Setup tab in main-desktop)
+- **MCU:** flash `firmware/platform-mcu`, then `mcu-bridge --port /dev/tty.usbmodem*`
+- **Full technical reference:** `docs/stabilo-platform-technical.pdf`
