@@ -132,8 +132,16 @@ async def _main() -> None:
     log.info("WebSocket bridge listening on ws://localhost:%d", WS_PORT)
     async with websockets.serve(_handler, "localhost", WS_PORT):
         stop = loop.create_future()
-        loop.add_signal_handler(signal.SIGTERM, stop.set_result, None)
-        loop.add_signal_handler(signal.SIGINT,  stop.set_result, None)
+        if sys.platform == 'win32':
+            # asyncio add_signal_handler not supported on Windows; use signal module
+            def _set_stop(sig, frame):
+                if not stop.done():
+                    loop.call_soon_threadsafe(stop.set_result, None)
+            signal.signal(signal.SIGINT, _set_stop)
+            signal.signal(signal.SIGTERM, _set_stop)
+        else:
+            loop.add_signal_handler(signal.SIGTERM, stop.set_result, None)
+            loop.add_signal_handler(signal.SIGINT,  stop.set_result, None)
         await stop
 
 

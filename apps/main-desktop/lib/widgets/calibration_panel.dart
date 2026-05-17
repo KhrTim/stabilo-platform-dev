@@ -117,7 +117,7 @@ class _CalibrationPanelState extends State<CalibrationPanel> {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: TextButton.icon(
-                      onPressed: () => Process.run('open', [_boardOut.text]),
+                      onPressed: () => _openFile(_boardOut.text),
                       icon: const Icon(Icons.open_in_new, size: 14),
                       label: const Text('Open', style: TextStyle(fontSize: 12)),
                     ),
@@ -256,6 +256,18 @@ class _CalibrationPanelState extends State<CalibrationPanel> {
         ),
       ],
     );
+  }
+
+  Future<void> _openFile(String path) async {
+    try {
+      if (Platform.isMacOS) {
+        await Process.run('open', [path]);
+      } else if (Platform.isWindows) {
+        await Process.run('explorer', [path]);
+      } else {
+        await Process.run('xdg-open', [path]);
+      }
+    } catch (_) {}
   }
 
   Future<void> _savePick(TextEditingController ctrl, String ext, String name) async {

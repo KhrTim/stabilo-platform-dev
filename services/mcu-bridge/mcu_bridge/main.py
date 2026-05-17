@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import logging
 import signal
+import sys
 import time
 from typing import Optional
 
@@ -109,7 +110,8 @@ def run(
         running = False
 
     signal.signal(signal.SIGINT, _stop)
-    signal.signal(signal.SIGTERM, _stop)
+    if sys.platform != 'win32':
+        signal.signal(signal.SIGTERM, _stop)
 
     reader.start()
     reader.write(build_hello())

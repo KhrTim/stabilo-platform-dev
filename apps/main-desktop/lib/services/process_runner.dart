@@ -72,6 +72,12 @@ class ProcessRunner {
   }
 
   void kill([ProcessSignal signal = ProcessSignal.sigint]) {
-    _process?.kill(signal);
+    // Windows doesn't support POSIX signals via Process.kill(); use default
+    // TerminateProcess instead (mapped to Process.kill() with no arg).
+    if (Platform.isWindows) {
+      _process?.kill();
+    } else {
+      _process?.kill(signal);
+    }
   }
 }

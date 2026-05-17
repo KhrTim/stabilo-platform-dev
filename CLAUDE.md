@@ -59,7 +59,11 @@ ZMQ XPUB/XSUB proxy at :5550/5551 (telemetry) and :5560/5561 (commands). Wire fo
 
 ## Python venvs
 
-Each Python package has its own `.venv` under its directory. No global virtualenv. Always activate or use full `.venv/bin/` paths. `PYTHONUNBUFFERED=1` is injected automatically by the Flutter subprocess runner.
+Each Python package has its own `.venv` under its directory. No global virtualenv. Use full paths:
+- macOS/Linux: `.venv/bin/<name>`
+- Windows: `.venv\Scripts\<name>.exe`
+
+`PYTHONUNBUFFERED=1` is injected automatically by the Flutter subprocess runner. The Flutter app's `RepoPaths` class auto-detects the correct venv path per platform.
 
 ## ZMQ topics
 

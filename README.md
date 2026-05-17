@@ -6,16 +6,31 @@ Medical VR rehabilitation system. Patient stands on a motorised balance platform
 
 ### 1 — Install dependencies (once)
 
+**macOS / Linux**
+
 ```bash
-# Python services
 cd services/mcu-bridge   && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && cd ../..
 cd services/pose-tracker && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && cd ../..
 cd libs/stabilo-bus-py   && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" && \
                             .venv/bin/pip install websockets && cd ../..
 cd services/mocks        && python3 -m venv .venv && .venv/bin/pip install pyzmq msgpack \
                          && .venv/bin/pip install -e ../../libs/stabilo-bus-py && cd ../..
+```
 
-# Flutter apps
+**Windows (PowerShell)**
+
+```powershell
+cd services\mcu-bridge;   python -m venv .venv; .venv\Scripts\pip install -e ".[dev]"; cd ..\..
+cd services\pose-tracker; python -m venv .venv; .venv\Scripts\pip install -e ".[dev]"; cd ..\..
+cd libs\stabilo-bus-py;   python -m venv .venv; .venv\Scripts\pip install -e ".[dev]"; `
+                          .venv\Scripts\pip install websockets; cd ..\..
+cd services\mocks;        python -m venv .venv; .venv\Scripts\pip install pyzmq msgpack; `
+                          .venv\Scripts\pip install -e ..\..\libs\stabilo-bus-py; cd ..\..
+```
+
+**All platforms — Flutter apps**
+
+```bash
 cd apps/display-monitor && flutter pub get && cd ../..
 cd apps/doctor-mobile   && flutter pub get && cd ../..
 cd apps/main-desktop    && flutter pub get && cd ../..
@@ -23,29 +38,42 @@ cd apps/main-desktop    && flutter pub get && cd ../..
 
 ### 2 — Run (mock mode, no hardware)
 
+**macOS:**
 ```bash
 cd apps/main-desktop && flutter run -d macos
 ```
 
-In the app: **Setup → Backend Services → Start All**. All 6 services start. Then launch the display and doctor apps in separate terminals:
+**Windows:**
+```powershell
+cd apps\main-desktop; flutter run -d windows
+```
+
+In the app: **Setup → Backend Services → Start All**. All 6 services start. Then launch the display and doctor apps:
 
 ```bash
+# macOS
 cd apps/display-monitor && flutter run -d macos
-cd apps/doctor-mobile   && flutter run -d macos
+# Windows
+cd apps\display-monitor && flutter run -d windows
 ```
 
 ### 3 — Test
 
 ```bash
-# Python unit tests
+# Python unit tests (macOS/Linux)
 cd services/pose-tracker && .venv/bin/pytest -q   # 31 tests
 cd services/mcu-bridge   && .venv/bin/pytest -q   # 48 tests
+
+# Python unit tests (Windows)
+# cd services\pose-tracker && .venv\Scripts\pytest -q
+# cd services\mcu-bridge   && .venv\Scripts\pytest -q
 
 # Flutter unit tests
 cd apps/main-desktop && flutter test              # 37 tests
 
-# Integration smoke test (requires services running)
+# Integration smoke test (requires services running, macOS/Linux)
 libs/stabilo-bus-py/.venv/bin/python services/smoke_test.py
+# Windows: libs\stabilo-bus-py\.venv\Scripts\python services\smoke_test.py
 ```
 
 ## Architecture
@@ -95,5 +123,5 @@ legacy/         Archived prototypes — do not edit
 ## Real hardware
 
 - **Cameras:** follow `docs/camera-calibration.md` (or use the Setup tab in main-desktop)
-- **MCU:** flash `firmware/platform-mcu`, then `mcu-bridge --port /dev/tty.usbmodem*`
+- **MCU:** flash `firmware/platform-mcu`, then `mcu-bridge --port /dev/tty.usbmodem*` (macOS) / `--port /dev/ttyACM0` (Linux) / `--port COM3` (Windows)
 - **Full technical reference:** `docs/stabilo-platform-technical.pdf`

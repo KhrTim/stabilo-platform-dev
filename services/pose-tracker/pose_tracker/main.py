@@ -82,7 +82,8 @@ def run(
         running = False
 
     signal.signal(signal.SIGINT, _stop)
-    signal.signal(signal.SIGTERM, _stop)
+    if sys.platform != 'win32':
+        signal.signal(signal.SIGTERM, _stop)
 
     log.info("Pose tracker running (backend=%s, target=%d fps)", backend_name, _TARGET_FPS)
     try:
